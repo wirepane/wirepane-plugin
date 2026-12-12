@@ -27,6 +27,7 @@ Report first. Change the canvas only when the arguments include "fix" or the use
 | Components | Real components, not look-alikes: tables, charts, badges, inputs; no lettered placeholder icons |
 | States | Empty, loading, error and success states where the screen needs them; disabled and destructive actions look the part |
 | Touch and size | On mobile artboards, tap targets at least 44 px and body text at least 14 px |
+| Mobile chrome | Every mobile artboard starts with a `<statusbar />` (missing or hand-built from text and icons is a must-fix); it stays readable on the header behind it (`ink="light"` on dark); bottom buttons and tab bars sit at the bottom, not mid-screen |
 | Consistency | Same theme across related artboards (compare themes in `get_basic_info`); the same element looks the same everywhere |
 | Prototype | `flows` in `get_basic_info`: dead ends, unreachable screens, a `navigateNote` about deleted targets |
 | Images | Empty image slots still waiting for the user's pictures |

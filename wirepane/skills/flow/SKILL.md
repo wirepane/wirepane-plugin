@@ -17,7 +17,8 @@ Before any tool call, write a short table in your reply: each screen's name, its
 
 1. `get_basic_info`, then `create_artboard` for each screen with a clear name ("Checkout: 2 Shipping"). Same preset for all.
 2. `set_theme` on the first; `set_theme` with `copyFrom` on the rest.
-3. Shared chrome (top bar, sidebar, tab bar): build it on the first screen, then for each other screen `duplicate_node` the shell section and `move_node` the copy into that screen. Or build the first screen completely and `duplicate_node` the artboard, rename it with `update_artboard` and replace only the content.
+3. Mobile flows: every screen starts with its own `<statusbar />` as the first child, overlays that fill the screen included (sheets and dialogs sized smaller than the screen don't get one).
+4. Shared chrome (top bar, sidebar, tab bar): build it on the first screen, then for each other screen `duplicate_node` the shell section and `move_node` the copy into that screen. Or build the first screen completely and `duplicate_node` the artboard, rename it with `update_artboard` and replace only the content.
 
 Links need target ids, which is why every artboard exists before you link.
 

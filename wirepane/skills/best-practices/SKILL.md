@@ -55,6 +55,9 @@ Shapes are for art. When a card, badge, divider or connector does the job, it is
 - Flow layout (frames, `gap`, `padding`, `grow`, `columns`) by default. `x`/`y` only for overlap (art behind text, corner badges) or a reference's measured coordinates. Never `style="position:absolute"`.
 - Placed nodes (`x`/`y`) don't grow their parent: give the parent a height that covers them.
 - App screens: a root `<frame height="fill">` with a row for sidebar + main and `grow` on main. Scrolling web pages: `create_artboard` with `height: "fit"`.
+- Mobile screens (mandatory): `<statusbar />` is the artboard's first child, above everything else, including dark headers (give it `ink="light"` there). iOS style by default, `variant="android"` for Android. Then the content in a `<frame height="fill">`.
+- Pin a bottom button or tab bar on a fixed-height mobile screen with `<spacer />` just before it, inside that `height="fill"` frame.
+- Full-width controls: `<segmented width="fill">` fills its card and shares the space evenly.
 - One spacing scale: 4, 8, 12, 16, 24, 32, 48. Page padding 24–32 on desktop apps, 16–20 on mobile, 64–120 between marketing sections. Text columns 560–760 wide (`max-width`).
 - `fill`: a palette name gives a light tint, `"<name>-solid"` the full color with white text, a hex code that exact background.
 - Exact type goes in attributes: `size`, `leading`, `tracking`, `weight`, `opsz`. Not `style`.

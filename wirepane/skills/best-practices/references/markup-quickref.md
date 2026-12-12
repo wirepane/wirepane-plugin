@@ -10,6 +10,7 @@ A planning aid. `get_components` is the source of truth: it lists every attribut
 | | `card` | as frame, bordered and padded (gap 12, padding 16 by default) |
 | | `divider` | `orientation` |
 | | `spacer` | `size` (none: grows to push siblings apart) |
+| | `statusbar` | `time` (default 9:41), `variant` ios (default)/android, `ink` auto/dark/light. Mandatory first child of every mobile artboard |
 | Content | `text` | `variant` display/h1/h2/h3/body/small/label/caption, `muted`, `weight`, `size`, `leading`, `tracking`, `opsz`, `align`, `color`, `font`. Inline `<b> <i> <u> <s> <mark> <code> <br> <link> <span color weight font size>` |
 | | `link` | `size`, `font`, `color` |
 | | `image` | `label`, `aspect`, `src` (https or `asset:img_…`), `fit`, `position`, `radius` |
@@ -27,7 +28,7 @@ A planning aid. `get_components` is the source of truth: it lists every attribut
 | | `slider` / `progress` | `label`, `value` 0–100, progress: `percent` |
 | | `tabs` | `tabs`, `value` (children are the active tab's content) |
 | | `accordion` | `items` (headings split by `\|`), `open` (children are the open section's content) |
-| | `segmented` | `options`, `value`, `label` |
+| | `segmented` | `options`, `value`, `label`, `width` (`fill` stretches it and shares the space evenly), `grow` |
 | | `toggle` | `pressed`, `icon` |
 | | `calendar` | `value` (date, "a to b" range, or list), `month`, `months`, `today`, `week-start`, `unavailable` |
 | | `pagination` | `pages`, `page`, `siblings`, `labels` |
@@ -46,7 +47,7 @@ A planning aid. `get_components` is the source of truth: it lists every attribut
 - `x`, `y`, `z`: free placement from the parent's top-left edge (not its padding).
 - `rotate` (new): degrees clockwise about the node's center; negative turns it the other way. It doesn't change layout.
 - `style="…"`: plain CSS for what no attribute covers (gradients, shadows, solid section backgrounds, borders).
-- `navigate="ab_…"` or `"back"`, `transition` fade/slide, bare `overlay`: click-through links. Refused on `input`, `textarea`, `select`, `checkbox`, `switch`, `radio`, `slider`, `tabs`, `segmented`, `toggle`, `otp`, `accordion`, `calendar`, `pagination`, `rating`, `connector`, `divider` and `spacer`: put the link on a button, link, card or frame next to them.
+- `navigate="ab_…"` or `"back"`, `transition` fade/slide, bare `overlay`: click-through links. Refused on `input`, `textarea`, `select`, `checkbox`, `switch`, `radio`, `slider`, `tabs`, `segmented`, `toggle`, `otp`, `accordion`, `calendar`, `pagination`, `rating`, `connector`, `divider`, `spacer` and `statusbar`: put the link on a button, link, card or frame next to them.
 - `data-hidden`, `data-locked`: set by the user in the layers panel (or by `update_node` with `true`/`null`). Keep both when rewriting a node, and leave locked layers alone unless asked.
 - `color` on a frame or card themes everything inside it. Inside text, `<span color="accent">` uses the theme's accent.
 - Tags marked (new) need a recent app: check that `get_basic_info`'s `components` lists `shape` before using them.

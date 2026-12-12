@@ -32,6 +32,7 @@ Hand off to a more specific skill when the request is one of these:
 ## While you design
 
 - One artboard per screen, with a preset that fits: mobile for apps, desktop for web, `height: "fit"` for scrolling pages.
+- Every mobile screen starts with `<statusbar />` as the artboard's first child. This is mandatory. It draws the iOS status bar (9:41, signal, wifi, battery) by default; use `variant="android"` for Android and `ink="light"` over a dark header or photo. Never build a status bar from text and icons.
 - When the user asks for options, make each one its own artboard, side by side, named like "Settings: option A, denser table". Each option should differ in one clear idea (density, layout, emphasis), not in small details. Run `tidy_artboards` when there are several.
 - If this conversation is long or mostly about code, consider handing the canvas work to the `wirepane:designer` subagent with a full brief, so screenshots and markup stay out of the main context.
 
