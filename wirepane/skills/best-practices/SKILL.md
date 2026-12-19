@@ -17,10 +17,10 @@ The Wirepane server's own instructions cover the base workflow (get_basic_info, 
 | `search_icons` | Once, with every concept and brand the screen needs | One call with 15 queries beats 15 calls |
 | `get_font_family_info` | Once, with every family you'll use | Tells you the weights each face really has |
 | `write_markup` | One visual group per call (a nav, a hero, a row of cards) | The user watches it build. The default `echo="outline"` is enough to target nodes later |
-| `get_tree` | Right before an edit, with `maxDepth` on big artboards | Ids and current attributes. When several agents share the design, always re-read before editing. Reading the whole canvas again: pass the last `revision` as `since` and only changed artboards come back |
-| `find_nodes` | Before a bulk edit or delete: by `text`, `type`, `attr` + `value` or `color` | Finds every match across the artboards without reading the tree |
+| `get_tree` | Right before an edit, with `maxDepth` on big artboards | Ids and current attributes. When several agents share the design, always re-read before editing. Reading the whole canvas again: pass the last `revision` as `since`, with the same `maxDepth`, to get only the changed artboards (`delta: true`). An old revision returns everything again |
+| `find_nodes` | Before a bulk edit or delete: by `text`, `type`, `attr` + `value` or `color` | Finds matches across the artboards without reading the tree. It lists 100 unless you raise `limit` (up to 1,000): if `count` is higher than the number of ids, there are more |
 | `batch_edit` | A run of up to 12 different edits on one design (write, then move, then theme) | One round trip. It isn't all or nothing: see Editing efficiently |
-| `get_screenshot` | Once after the whole screen, once after fixes | Not after every section. `region` with `scale: 2` reads one part at full size |
+| `get_screenshot` | Once after the whole screen, once after fixes | Not after every section. `region` reads one part closely; with `scale: 2` keep it under 784 px a side, or the 1568 px cap shrinks it |
 | `set_task` | On work with several stages: a short `title`, and `stage` as it moves (planning, working, reviewing, waiting) | The user sees it in the agent menu. Keep the same title throughout |
 | `focus_view` then `finish_working` | Last | Clears the orange outlines. Skipping it leaves the canvas looking "busy" |
 
@@ -83,8 +83,8 @@ Shapes are for art. When a card, badge, divider or connector does the job, it is
 ## Editing efficiently
 
 - The same kind of change on many nodes: one `update_node` with `updates: [{nodeId, props, text}, …]`, up to 200. It's all or nothing, and one undo step. Restructuring a section: one `replace_node`, reusing ids from `get_tree`.
-- Copying a row or card: `duplicate_node` (with `count` for several) returns `idMap`, so you can retext the copies with one `update_node` and no `get_tree`.
-- `batch_edit` checks every step's arguments first, then runs them in order. If one fails, the steps before it stay: read `failedIndex` (counted from 0), fix that step and send it and the rest, never the whole batch again. Each step is its own undo step. Pass `as` on the batch, not on its steps.
+- Copying a row or card: `duplicate_node` (with `count` for several) returns `newId` and an `idMap` of the layers inside (`newIds` and `idMaps` with `count`), so you can retext the copies with one `update_node` and no `get_tree`.
+- `batch_edit` checks every step's arguments first, then runs them in order. If one fails, the steps before it stay: read `error` and `failedIndex` (counted from 0). Once the cause is fixed, send that step and the rest, never the whole batch again. If the error says not to retry, as the Free artboard limit does, stop and tell the user. Each step is its own undo step. Pass `as` on the batch, not on its steps.
 - `delete_nodes` is all or nothing: one wrong id and nothing is deleted. Its result warns about links that pointed at a deleted artboard.
 - `update_node` refuses an unknown attribute or value as a whole and lists what the tag takes. Read the message and retry with one of those.
 - When rewriting a node, keep `src="asset:img_…"` (the user's uploaded picture), `data-hidden`, `data-locked`, `id`, `navigate`/`navigates`, `transition`/`overlay` and `rotate`. Dropping them loses the user's work.
@@ -92,7 +92,7 @@ Shapes are for art. When a card, badge, divider or connector does the job, it is
 - Layers marked `data-locked` in `get_tree` are ones the user locked. Don't edit, move, delete or rewrite them unless the user asks. The lock only blocks edits on the canvas, not tool calls, so keeping to this is up to you. Put a problem you find in a locked layer in your reply instead.
 - `undo` only backs out your own changes. Each `as` name has its own history, and an undo is refused when someone changed the same artboard after you.
 - A call that timed out, lost its reply or says the Wirepane tab closed may still have gone through. Call `get_basic_info`, look at the artboards it lists under `recovery`, and never repeat an edit blindly.
-- Pictures from the user's computer: `upload_image` with absolute `paths`, and `nodeIds` to put them straight into `<image>` slots. To use one again, pass its `asset:img_…` in `srcs` instead of uploading it twice.
+- Pictures from the user's computer: `upload_image` with absolute `paths`, and `nodeIds` to put them straight into `<image>` slots. To use one again, don't upload it twice: put its `asset:img_…` in `src` with `update_node`, or pass it in `srcs` if the tool lists that argument.
 
 ## Checking your work
 

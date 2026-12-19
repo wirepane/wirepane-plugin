@@ -31,7 +31,7 @@ Links need target ids, which is why every artboard exists before you link.
   - `<list navigates="ab_1, , ab_3">`: one entry per row, empty for rows that open nothing.
   - `transition="slide"` for drill-downs, `"fade"` for tab or section switches.
   - A bare `overlay` for menus, filters, confirmation dialogs and sheets that open over the current screen. Design the overlay artboard at the dialog's own size.
-- Controls that work when clicked can't take `navigate`: `input`, `textarea`, `select`, `checkbox`, `switch`, `radio`, `slider`, `tabs`, `segmented`, `toggle`, `otp`, `accordion`, `calendar`, `pagination` and `rating` (nor `connector`, `divider` or `spacer`). Put the link on a button or card next to them.
+- Controls that work when clicked can't take `navigate`: `input`, `textarea`, `select`, `checkbox`, `switch`, `radio`, `slider`, `tabs`, `segmented`, `toggle`, `otp`, `accordion`, `calendar`, `pagination` and `rating` (nor `connector`, `divider`, `spacer` or `statusbar`). Put the link on a button or card next to them.
 - If the user asked for states, give each its own artboard: "Projects: empty", "Projects: loading", "Projects: error".
 
 ## 4. Check and hand over
@@ -41,4 +41,4 @@ Links need target ids, which is why every artboard exists before you link.
 3. `get_screenshot` of each screen once, fix what's off.
 4. `focus_view` on the first screen, `finish_working`.
 
-Reply with the screens in order, and tell the user how to try it: select the first screen and press **Shift+P** (or ▶ Play) to click through; Backspace goes back, R restarts, Esc exits.
+Reply with the screens in order, and tell the user how to try it: select the first screen and press **Shift+P** (or ▶ Play) to click through; Backspace goes back, R restarts, Esc closes an open overlay, then exits.

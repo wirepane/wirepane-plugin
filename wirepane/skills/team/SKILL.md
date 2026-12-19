@@ -15,11 +15,12 @@ All agents share this session's Wirepane connection. Wirepane tells them apart b
 
 1. Ask the user to turn on **Work together** in Wirepane's agent menu (older apps call it **Multi-agent mode**) if `get_basic_info` doesn't show `multiAgent`. It tells every agent to name itself and stay in its own area. Carry on either way; the briefs below say the same.
 2. Pass `as: "Lead"` on all your own calls, and show progress with `set_task` ("Landing page", stage working, then reviewing).
-3. Split the work so no two agents touch the same node:
+3. Check `assignments` in `get_basic_info`. If one is `yours`, the user reserved that artboard for this whole session, every agent included: keep all the work inside it, or ask the user to clear it under **Manage** before you split work across screens.
+4. Split the work so no two agents touch the same node:
    - **One long page:** `create_artboard` (height fixed to the planned total, or `"fit"`), `set_theme`, then one `write_markup` with an empty frame per section, each with a fixed `id` and `height`. One agent per section frame.
    - **Several screens:** `create_artboard` for each screen, then one `set_theme` with all of them in `artboardIds`. One agent per artboard.
    - **Blocks every area uses** (a button, a card, a nav): make them `<component>`s on a "Components" artboard first and give each agent their names, so the areas match and one edit fixes them all.
-4. 3 to 6 agents. More agents mean more briefs to write and more seams to check.
+5. 3 to 6 agents. More agents mean more briefs to write and more seams to check.
 
 ## 2. Brief each agent
 

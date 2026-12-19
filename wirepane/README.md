@@ -70,7 +70,7 @@ Other ways to connect (a project `.mcp.json` for a team, direct HTTP, Claude Des
 ## Tips
 
 - Select layers on the canvas and say "make this denser": Claude reads your selection. Or press **Send to agent** (Ctrl+Enter) and say "work on what I sent".
-- For several agents on one design, turn on **Work together** in Wirepane's agent menu. Each agent then names itself and stays in its own area. Under **Manage** you can reserve an artboard for one agent.
+- For several agents on one design, turn on **Work together** in Wirepane's agent menu (**Multi-agent mode** before app 0.7.0). Each agent then names itself and stays in its own area. From 0.7.0 you can also reserve an artboard for one agent under **Manage**.
 - Ask for light and dark: Claude themes both, and you flip between them on the artboard.
 - Press **Shift+P** on a linked screen to click through a prototype.
 

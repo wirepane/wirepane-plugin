@@ -37,7 +37,12 @@ Install id: `wirepane@wirepane`.
 - Added where an agent needs them: `batch_edit`, `set_task`, `get_theme`, `find_nodes`, `get_code`, `upload_image`, `create_component`, `detach_instance`, `delete_nodes`, the four design-file tools, `get_tree`'s `since`, `get_screenshot`'s `region`, and the `component`, `instance`, `slot` and `code-svg` tags.
 - Error messages follow 0.7.0: after a closed tab, a timeout or a lost reply, check the canvas first and never repeat an edit blindly. Direct HTTP is approved per session. Paused and reserved agents are covered.
 - The app now calls multi-agent mode **Work together**, and its Claude Code setup is under Agent setup → Claude Code.
-- **Works with app 0.6.0.** That version lacks only `batch_edit`, `set_task`, `get_tree`'s `since` and the `get_components` filters. `best-practices` says once what to do when a tool is missing, so the plugin can be pushed before the app is released.
+- **Works with app 0.6.0**, so the plugin can be pushed before the app is released. That version differs in more than its tool list:
+  - Missing: `batch_edit`, `set_task`, `get_tree`'s `since`, the `get_components` filters, `upload_image`'s `srcs` and one picture for several slots.
+  - No `themeFrom` in results, and no colors generated from `primary`: a color left out is the stock one.
+  - Direct HTTP clients are remembered by name, not approved per session.
+  - No Pause, Manage (reserved artboards), Remember checkbox or recovery after an interruption. Work together is called Multi-agent mode.
+  - `best-practices` says once what to do when a tool or argument is missing, and the other skills mark what needs 0.7.0.
 
 ## How it works, and what we learned
 

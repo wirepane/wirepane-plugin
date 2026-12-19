@@ -9,16 +9,16 @@ Claude ──stdio MCP──▶ wirepane mcp ──▶ bridge in the Wirepane ap
 - The Wirepane desktop app writes a stable command every time it starts: `~/.wirepane/bin/wirepane` on macOS and Linux, `%USERPROFILE%\.wirepane\bin\wirepane.cmd` on Windows. It always points at the installed app, so a config that runs it never goes stale.
 - `wirepane mcp` is a stdio MCP server. Claude starts it with the session and it exits with the session.
 - With the app closed, the first real tool call opens it and waits up to 20 s. Starting Claude or listing tools never opens it.
-- Tool calls run inside the open design in the app. Nothing leaves the computer. The bridge listens only on loopback.
+- Tool calls run inside the open design in the app, over a bridge that listens only on loopback. What a tool returns, such as markup and screenshots, goes to Claude like any other tool result. Wirepane itself syncs a signed-in user's designs to their account.
 - `wirepane status` shows whether the bridge is up and which sessions are linked.
 
 ## Consent
 
 - Every running session shows in Wirepane's agent menu (top-right) as available, named by app and project folder. It can't read or edit anything until the user clicks **Connect**.
 - A call from a session that isn't connected shows a request card with **Connect** and **Not now**. The call waits up to 90 s.
-- With **Remember for this project** ticked on the card (it is by default), Connect is remembered for that app and project folder in `~/.wirepane/connections.json` (`%USERPROFILE%\.wirepane\connections.json` on Windows). **Disconnect** forgets it and refuses that session's calls.
-- Direct HTTP connections (option 4) are approved per session and never remembered.
-- **Pause** in the agent menu holds a session without disconnecting it. **Manage** can reserve an artboard for one agent.
+- With **Remember for this project** ticked on the card (it is by default; before app 0.7.0 there's no checkbox and it always is), Connect is remembered for that app and project folder in `~/.wirepane/connections.json` (`%USERPROFILE%\.wirepane\connections.json` on Windows). **Disconnect** forgets it and refuses that session's calls.
+- Direct HTTP connections (option 4): from app 0.7.0 they're approved per session and never remembered. Older apps remember them by client name.
+- From 0.7.0, **Pause** in the agent menu holds a session without disconnecting it, and **Manage** can reserve an artboard for one agent.
 - Several agents sharing one session (subagents) tell Wirepane apart by the `as` argument on every tool call.
 
 ## Ways to connect
@@ -63,7 +63,7 @@ Commit a project `.mcp.json`. Each teammate needs the app installed. This entry 
 claude mcp add --transport http --scope user wirepane http://127.0.0.1:39473/mcp
 ```
 
-For clients that can't spawn a command. The user approves it again for every session, since it isn't remembered, and a client that sends back neither the `Mcp-Session-Id` it was given nor an `X-Wirepane-Session` header needs approval for every call. It can't open the app on a call, and a client that holds no listening stream is dropped from the agent menu after 2 minutes without requests.
+For clients that can't spawn a command. From app 0.7.0 the user approves it again for every session, since it isn't remembered, and a client that sends back neither the `Mcp-Session-Id` it was given nor an `X-Wirepane-Session` header needs approval for every call. It can't open the app on a call, and a client that holds no listening stream is dropped from the agent menu after 2 minutes without requests.
 
 ### 5. Claude Desktop (Chat tab) and other MCP apps
 
