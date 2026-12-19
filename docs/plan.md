@@ -1,6 +1,6 @@
 # Wirepane Claude Code plugin: plan
 
-Status as of 2026-12-19: v0.5.0 brings the skills up to Wirepane 0.7.0 (see "What 0.5.0 changed"). It's committed on `update/app-0.7` and not pushed yet. Before it: v0.4.0 is pushed to the public repo `wirepane/wirepane-plugin`, and v0.4.4 points every link at it (moved from Saif1803 to the wirepane GitHub org before submitting; `wirepane-releases` stays under Saif1803 for now) (`claude plugin validate --strict` passes for the plugin and the marketplace, and the directory checks find nothing). The plugin targets Windows, macOS and Linux. The Wirepane app is out for Windows only so far; the macOS and Linux apps are coming, and the plugin's POSIX sh launcher and setup check will work with them unchanged (not yet run on a real Mac). Not yet submitted to Anthropic's plugin directory.
+Status as of 2026-12-19: v0.5.0 brings the skills up to Wirepane 0.8.0 (see "What 0.5.0 changed") and is on `main`. App 0.7.0 was never released, so "from 0.7.0" in the skills means 0.8.0 and later for users. Before it: v0.4.0 is pushed to the public repo `wirepane/wirepane-plugin`, and v0.4.4 points every link at it (moved from Saif1803 to the wirepane GitHub org before submitting; `wirepane-releases` stays under Saif1803 for now) (`claude plugin validate --strict` passes for the plugin and the marketplace, and the directory checks find nothing). The plugin targets Windows, macOS and Linux. The Wirepane app is out for Windows only so far; the macOS and Linux apps are coming, and the plugin's POSIX sh launcher and setup check will work with them unchanged (not yet run on a real Mac). Not yet submitted to Anthropic's plugin directory.
 
 ## What's here
 
@@ -91,6 +91,6 @@ claude plugin install wirepane@wirepane
 
 ### 4. Distribution
 
-- [ ] **Install from the app.** Agent setup → Claude Code installs the plugin (`claude plugin marketplace add …` + `claude plugin install wirepane@wirepane`). Being built in the main wirepane repo, on `feat/plans-and-first-run`.
+- [x] **Install from the app.** Agent setup → Claude Code installs the plugin (`claude plugin marketplace add …` + `claude plugin install wirepane@wirepane`). In app 0.8.0.
 - [ ] **Anthropic's plugin directory.** Needs a paid claude.ai plan (submit at claude.ai/directory/manage) and a license (done). `documentationUrl`, `supportUrl` and `privacyPolicyUrl` (https://wirepane.design/privacy, since 0.4.2) are set. Ready to submit.
 - [x] **Mac support (plugin side).** Done in 0.4.0: one launcher per platform inside the plugin. What's left is on the app side: a macOS build or CLI that writes `~/.wirepane/bin/wirepane`.

@@ -55,6 +55,8 @@ claude plugin marketplace add wirepane/wirepane-plugin
 claude plugin install wirepane@wirepane
 ```
 
+Or, from app 0.8.0, in Wirepane: **Agent setup** → **Claude Code** → **Install the plugin**.
+
 Restart Claude Code afterwards.
 
 ## Connecting

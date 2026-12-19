@@ -30,20 +30,22 @@ claude plugin marketplace add wirepane/wirepane-plugin
 claude plugin install wirepane@wirepane
 ```
 
+Or, from app 0.8.0, in Wirepane: **Agent setup** → **Claude Code** → **Install the plugin** (**Switch to the plugin** if the canvas tools were already added; it removes that entry once the plugin is in). Restart Claude Code afterwards either way.
+
 It adds the Wirepane MCP server, the `/wirepane:*` skills, the designer subagent and a setup check. The server runs the plugin's `scripts/wirepane-mcp` (`wirepane-mcp.cmd` on Windows), which starts the command the app wrote, so one plugin works on every platform. Its tools are named `mcp__plugin_wirepane_wirepane__*`.
 
 Don't also keep option 2. Claude Code only merges servers whose commands match exactly, and the plugin's doesn't match the app's entry, so with both every tool loads twice (`mcp__wirepane__*` and `mcp__plugin_wirepane_wirepane__*`) and the session shows up twice in Wirepane's agent menu. Remove the entry with `claude mcp remove wirepane -s user`, or in Wirepane with Agent setup → Claude Code → **Remove duplicate**. Agent setup also says when the plugin is installed.
 
 ### 2. The canvas tools only, from the app
 
-In Wirepane: Home → **Agent setup** → **Claude Code**, and add the tools. It runs:
+In Wirepane: Home → **Agent setup** → **Claude Code** → **Add tools only** (older apps have a single add button). It runs:
 
 ```
 claude mcp add --scope user wirepane -- cmd /c %USERPROFILE%\.wirepane\bin\wirepane.cmd mcp   # Windows
 claude mcp add --scope user wirepane -- ~/.wirepane/bin/wirepane mcp                        # macOS / Linux (the app writes the full path)
 ```
 
-Tools only, for every project. No skills. Use it instead of the plugin, not next to it. If it says "Uses an older Wirepane setup", click **Update**.
+Tools only, for every project. No skills. Use it instead of the plugin, not next to it. If it says "Uses an older Wirepane setup", click **Update tools only** (**Update** in older apps).
 
 ### 3. Shared with a team, in one repository
 
