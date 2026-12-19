@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "wirepane",
   "displayName": "Wirepane",
-  "version": "0.4.6",
+  "version": "0.5.0",
   "description": "Design UI on the Wirepane canvas from Claude Code, then build it in your codebase. Adds the Wirepane MCP server, skills for designing, redesigning, recreating, prototyping, diagramming, reviewing, theming and implementing, a designer subagent for parallel canvas work, and a setup check.",
   "author": {
     "name": "Wirepane"

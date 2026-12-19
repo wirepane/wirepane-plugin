@@ -24,8 +24,9 @@ Hand off to a more specific skill when the request is one of these:
 - If no Wirepane tools are available, or a call fails with a connection message, follow the `wirepane:setup` skill.
 - If `get_basic_info` lists `sent`, the user handed you layers with Send to agent: read them with `get_sent_selection` and work on those.
 - If the working folder is a product codebase, ground the design in it with a few quick reads, not a full audit:
-  - Brand: colors, fonts and corner radius from the Tailwind config, CSS variables or theme files. Put them in `set_theme` (the `wirepane:theme` skill has the token mapping).
+  - Brand: colors, fonts and corner radius from the Tailwind config, CSS variables or theme files. Put them in `set_theme`, light in `tokens` and dark in `darkTokens` (the `wirepane:theme` skill has the mapping).
   - Product: real nav items, entity and field names, and believable data from types, fixtures or seed files. Use them as the copy.
+  - Pictures the project already has (a logo, product shots): `upload_image` with their absolute paths.
   - If the folder isn't an app, skip this.
 - A vague brief is fine. Pick sensible defaults and state them in your reply instead of asking a round of questions.
 

@@ -12,13 +12,21 @@ The Wirepane server's own instructions cover the base workflow (get_basic_info, 
 | Call | When | Why |
 |---|---|---|
 | `get_basic_info` | First, every task | Open file, artboard ids, themes, fonts in use, selection, `sent`, `multiAgent`, and `components`: the tags this app version takes |
-| `get_components` | Once per session, before the first write | Over 30k chars, the largest thing in context. Never call it twice |
+| `get_components` | In full once per session, before the first write. After that only with `tag` ("chart") or `section` ("componentSyntax") | The full answer is over 30k chars, the largest thing in context. A filtered lookup is cheap |
+| `get_theme` | Before matching a screen that exists, or turning a theme into code | `theme` is what was set, `resolved` every color on show. Copy a theme with `set_theme`'s `copyFrom`, not by pasting `resolved`: that freezes the automatic colors |
 | `search_icons` | Once, with every concept and brand the screen needs | One call with 15 queries beats 15 calls |
 | `get_font_family_info` | Once, with every family you'll use | Tells you the weights each face really has |
 | `write_markup` | One visual group per call (a nav, a hero, a row of cards) | The user watches it build. The default `echo="outline"` is enough to target nodes later |
-| `get_tree` | Right before an edit, with `maxDepth` on big artboards | Ids and current attributes. In multi-agent mode always re-read before editing |
-| `get_screenshot` | Once after the whole screen, once after fixes | Not after every section |
+| `get_tree` | Right before an edit, with `maxDepth` on big artboards | Ids and current attributes. When several agents share the design, always re-read before editing. Reading the whole canvas again: pass the last `revision` as `since` and only changed artboards come back |
+| `find_nodes` | Before a bulk edit or delete: by `text`, `type`, `attr` + `value` or `color` | Finds every match across the artboards without reading the tree |
+| `batch_edit` | A run of up to 12 different edits on one design (write, then move, then theme) | One round trip. It isn't all or nothing: see Editing efficiently |
+| `get_screenshot` | Once after the whole screen, once after fixes | Not after every section. `region` with `scale: 2` reads one part at full size |
+| `set_task` | On work with several stages: a short `title`, and `stage` as it moves (planning, working, reviewing, waiting) | The user sees it in the agent menu. Keep the same title throughout |
 | `focus_view` then `finish_working` | Last | Clears the orange outlines. Skipping it leaves the canvas looking "busy" |
+
+If a tool named here isn't in your tool list, the user's Wirepane app is older than this plugin: use the single-edit tools (`update_node`, `write_markup`) instead, and leave out an argument the tool doesn't list.
+
+**Other designs.** Your calls work on the design that's open. `list_files` shows the rest and `open_file` switches to one, which also switches the user's view, so do it only when the request is about that design. `create_file` starts a separate one when the user asks for it, and `rename_file` renames one.
 
 ## Reach for the component, not a look-alike
 
@@ -38,13 +46,16 @@ The Wirepane server's own instructions cover the base workflow (get_basic_info, 
 | A tilted sticker, badge or collage card | `rotate="-8"` on the node | A `transform` in `style` |
 | Stars, quota, steps, dates, codes, FAQ | `rating`, `meter`, `timeline`, `calendar`, `otp`, `accordion` | Hand-built versions |
 | A grid | `<frame columns="3" gap="16">` | Nested rows with fixed widths |
+| The same card, row or button three or more times | `<component>` + `<instance>`s (see Repeated blocks) | Pasted copies you then have to edit one by one |
+| A dial, pattern or generative drawing no chart type covers | `<code-svg>` with a `render(props, size)` function | Inline SVG, dozens of shapes |
 
 Shapes are for art. When a card, badge, divider or connector does the job, it is still the better tag. `shape` and `rotate` are new: if `get_basic_info`'s `components` doesn't list `shape`, the app is an older version, so use frames and dividers instead and don't write `rotate`.
 
 ## Theme before content
 
 - `set_theme` right after `create_artboard`, before any markup. The whole look lives in tokens: background, foreground, primary, muted, border, surface, radius, font-sans, font-heading.
-- Next artboards of the same product: `set_theme` with `copyFrom` the first one. Don't re-type tokens.
+- Design both modes in that one call: light colors (and radius, fonts) in `tokens`, dark colors in `darkTokens`, and `scheme` for the one to show. The user can then flip between them.
+- Several artboards of the same product: pass them all as `artboardIds`. One added later: `copyFrom` the first. Don't re-type tokens.
 - A design system or the project's CSS variables go in whole through the `css` parameter (`:root { --primary: …; }`).
 - Use the accent for primary actions, links, active states and one or two words of emphasis. Status colors only for status.
 - Pair a distinctive `font-heading` with a clean `font-sans`. Check weights first: a display face with one weight draws every heading at that weight, so `weight="bold"` on it does nothing.
@@ -62,21 +73,34 @@ Shapes are for art. When a card, badge, divider or connector does the job, it is
 - `fill`: a palette name gives a light tint, `"<name>-solid"` the full color with white text, a hex code that exact background.
 - Exact type goes in attributes: `size`, `leading`, `tracking`, `weight`, `opsz`. Not `style`.
 
+## Repeated blocks
+
+- Already designed one? `create_component` turns it into a main, with a `props` schema (`variant=primary|ghost; label=Save`). Starting fresh? Write the `<component>` yourself. Keep mains on their own "Components" artboard.
+- Place `<instance of="Plan card" label="Pro" />`. An edit to the main reaches every instance. An edit to a layer inside an instance overrides it there only; `detach_instance` with `reset: true` clears that, and without it turns the instance into plain layers.
+- Inside an instance you can only add, move or replace layers in its `<slot>`s. Keep `data-ref` and `data-touched` when you rewrite one.
+- The syntax is in `get_components` with `section: "componentSyntax"`; number and color props and formulas are in `"parametricSyntax"`.
+
 ## Editing efficiently
 
-- Many tweaks in one section: one `replace_node` of the section, reusing ids from `get_tree`, instead of a dozen `update_node` calls. `update_node` changes one node per call.
+- The same kind of change on many nodes: one `update_node` with `updates: [{nodeId, props, text}, …]`, up to 200. It's all or nothing, and one undo step. Restructuring a section: one `replace_node`, reusing ids from `get_tree`.
+- Copying a row or card: `duplicate_node` (with `count` for several) returns `idMap`, so you can retext the copies with one `update_node` and no `get_tree`.
+- `batch_edit` checks every step's arguments first, then runs them in order. If one fails, the steps before it stay: read `failedIndex` (counted from 0), fix that step and send it and the rest, never the whole batch again. Each step is its own undo step. Pass `as` on the batch, not on its steps.
+- `delete_nodes` is all or nothing: one wrong id and nothing is deleted. Its result warns about links that pointed at a deleted artboard.
 - `update_node` refuses an unknown attribute or value as a whole and lists what the tag takes. Read the message and retry with one of those.
 - When rewriting a node, keep `src="asset:img_…"` (the user's uploaded picture), `data-hidden`, `data-locked`, `id`, `navigate`/`navigates`, `transition`/`overlay` and `rotate`. Dropping them loses the user's work.
 - Hide or lock a layer with `update_node`: `data-hidden: true` or `data-locked: true`; `null` shows or unlocks it again.
 - Layers marked `data-locked` in `get_tree` are ones the user locked. Don't edit, move, delete or rewrite them unless the user asks. The lock only blocks edits on the canvas, not tool calls, so keeping to this is up to you. Put a problem you find in a locked layer in your reply instead.
-- `undo` only backs out your own last change. In multi-agent mode don't use it: subagents share one undo history.
+- `undo` only backs out your own changes. Each `as` name has its own history, and an undo is refused when someone changed the same artboard after you.
+- A call that timed out, lost its reply or says the Wirepane tab closed may still have gone through. Call `get_basic_info`, look at the artboards it lists under `recovery`, and never repeat an edit blindly.
+- Pictures from the user's computer: `upload_image` with absolute `paths`, and `nodeIds` to put them straight into `<image>` slots. To use one again, pass its `asset:img_…` in `srcs` instead of uploading it twice.
 
 ## Checking your work
 
-- `get_screenshot` caps images at 1568 px on the longest side. A 3,400 px tall page comes back at about 0.45×, which hides 20–40 px of drift and makes small text look bolder than it is. For detail, screenshot a child node with `scale: 2`. For positions, use `get_layout` with `textOnly: true` and read the numbers.
+- `get_screenshot` caps images at 1568 px on the longest side. A 3,400 px tall page comes back at about 0.45×, which hides 20–40 px of drift and makes small text look bolder than it is. For detail, screenshot a child node, or a `region` of the page (`{x, y, width, height}`), with `scale: 2`. For positions, use `get_layout` with `textOnly: true` and read the numbers.
 - Look for: clipped or overflowing text, rows that don't line up, uneven gaps, a weak focal point, low contrast, lettered placeholder boxes (an icon name that didn't resolve), and empty image slots.
 - Fix with targeted edits, then screenshot once more. Don't rebuild a screen that's 90% right.
 - When you finish, tell the user which image slots are waiting for pictures.
+- The user wants files or code: `export` saves artboards or layers as PNG, JPEG or WebP (Downloads unless you pass `dir`) and returns the paths; `get_code` gives JSX or HTML.
 
 ## Known gaps and workarounds
 
@@ -93,7 +117,7 @@ Shapes are for art. When a card, badge, divider or connector does the job, it is
 - You're about to write `div`, `span`, `p`, `h1` or `img`: use Wirepane tags.
 - You're stacking frames with `style="…"` to imitate a table, chart, badge or control: use the component.
 - Copy like "Lorem ipsum", "Feature 1", "John Doe", "$XX": write real product copy, names, prices and dates.
-- You're taking a screenshot after every section, or calling `get_components` a second time.
+- You're taking a screenshot after every section, or calling `get_components` without `tag` or `section` a second time.
 - You're coloring components one by one to match a brand: put it in `set_theme`.
 - You're about to change a layer marked `data-locked` that the user didn't ask you to change.
 - You're about to finish without `focus_view` and `finish_working`.

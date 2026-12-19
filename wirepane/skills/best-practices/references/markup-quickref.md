@@ -1,6 +1,6 @@
 # Wirepane markup quick reference
 
-A planning aid. `get_components` is the source of truth: it lists every attribute with examples and ready-made patterns. Call it before the first write.
+A planning aid. `get_components` is the source of truth: it lists every attribute with examples and ready-made patterns. Call it in full before the first write, then look single tags up with `tag`.
 
 ## Tags
 
@@ -18,6 +18,10 @@ A planning aid. `get_components` is the source of truth: it lists every attribut
 | | `code` | `lang` ts/js/json/python/bash/css/html/plain, `size`, `wrap`, `blank` |
 | | `connector` | `from`, `to`, `curve`, `dashed`, `arrow`, `label`, `width`, `color` |
 | | `shape` (new) | `kind` rect/ellipse/line/arrow, `fill` (or `none`), `stroke` (or `none`), `stroke-width`, `dashed`, `radius` (rect), `x1 y1 x2 y2` (line ends as 0–1 fractions of its box), `width`/`height`. Usually placed with `x`/`y` |
+| | `code-svg` | JavaScript between the tags defining `render(props, size)`, which returns one `<svg>` string; `label` (alt text), `fit` contain/cover/fill, `width`/`height` (default 200×200). Details: `get_components` with `section: "codeSvgSyntax"` |
+| Reuse | `component` | `name` (unique in the file), `props` (`variant=a\|b; label=Save; loading=false; turn=32 [-180..180 step 1 °]; accent=#ff521c [color]`), `computed`, `source` (path in the codebase). Lays out like a frame. Inside it: `{label}` in attributes and text, `{= width / 2 }` for formulas, `when="loading"` to show a layer for some values |
+| | `instance` | `of` (the component's name or id), then its props as plain attributes. Fill a slot by writing `<slot name="…">` inside it |
+| | `slot` | `name`. A container inside a component whose children belong to each instance |
 | Controls | `button` | `variant` primary/secondary/ghost/destructive, `size` sm/md/lg, `icon` (before the label), `radius`, `color`, `font` |
 | | `input` | `label`, `placeholder`, `value`, `type` text/email/password/search/number, `reveal`, `hint` |
 | | `otp` | `length`, `value`, `split`, `label`, `hint` |
@@ -46,6 +50,7 @@ A planning aid. `get_components` is the source of truth: it lists every attribut
 - `id="…"`: your own id, for connectors and later edits.
 - `x`, `y`, `z`: free placement from the parent's top-left edge (not its padding).
 - `rotate` (new): degrees clockwise about the node's center; negative turns it the other way. It doesn't change layout.
+- `scale`, `opacity`, `rotate-x`, `rotate-y`, `translate-z`, `origin`, `perspective`, `preserve-3d`, `backface`: transforms and 3D, from app 0.5.0.
 - `style="…"`: plain CSS for what no attribute covers (gradients, shadows, solid section backgrounds, borders).
 - `navigate="ab_…"` or `"back"`, `transition` fade/slide, bare `overlay`: click-through links. Refused on `input`, `textarea`, `select`, `checkbox`, `switch`, `radio`, `slider`, `tabs`, `segmented`, `toggle`, `otp`, `accordion`, `calendar`, `pagination`, `rating`, `connector`, `divider`, `spacer` and `statusbar`: put the link on a button, link, card or frame next to them.
 - `data-hidden`, `data-locked`: set by the user in the layers panel (or by `update_node` with `true`/`null`). Keep both when rewriting a node, and leave locked layers alone unless asked.
@@ -54,4 +59,4 @@ A planning aid. `get_components` is the source of truth: it lists every attribut
 
 ## Theme tokens (`set_theme`)
 
-`background`, `foreground`, `primary`, `primary-foreground`, `muted`, `muted-foreground`, `border`, `input`, `ring`, `destructive`, `surface` (cards), `fill`, `fill-strong`, `placeholder`, `radius`, `font-sans`, `font-heading`, `font-mono`, `shadow`, and code colors `code-background`, `code-text`, `code-keyword`, `code-string`, `code-number`, `code-comment`, `code-fn`, `code-type`, `code-punct`, `code-ident`, `code-prop`. Plus `scheme` light/dark, `copyFrom`, `reset`, and `css` for pasted variables.
+`background`, `foreground`, `primary`, `primary-foreground`, `muted`, `muted-foreground`, `border`, `input`, `ring`, `destructive`, `surface` (cards), `fill`, `fill-strong`, `placeholder`, `radius`, `font-sans`, `font-heading`, `font-mono`, `shadow`, and code colors `code-background`, `code-text`, `code-keyword`, `code-string`, `code-number`, `code-comment`, `code-fn`, `code-type`, `code-punct`, `code-ident`, `code-prop`. Light colors and shared styles go in `tokens`, dark colors in `darkTokens` (colors and shadow only). Plus `scheme` light/dark (the mode on show), `artboardIds` for several screens, `copyFrom`, `reset`, and `css` for pasted variables.

@@ -59,18 +59,19 @@ Restart Claude Code afterwards.
 
 ## Connecting
 
-The first time Claude calls a Wirepane tool, Wirepane shows a request card. Click **Connect** and the call goes through. Wirepane remembers that for this app and project folder. You can disconnect any time from the agent menu in Wirepane.
+The first time Claude calls a Wirepane tool, Wirepane shows a request card. Click **Connect** and the call goes through. With **Remember for this project** ticked, Wirepane connects this app in this project folder by itself next time. You can disconnect any time from the agent menu in Wirepane.
 
 If Wirepane is closed, the first tool call opens it.
 
-If you added Wirepane earlier with the app's **Add to Claude Code** button, remove that entry once the plugin is installed: click **Remove** next to Claude Code in Wirepane's agent setup, or run `claude mcp remove wirepane -s user`. Otherwise every Wirepane tool loads twice. Wirepane's agent setup shows "Added by the Wirepane plugin" when only the plugin is left.
+If you added Wirepane to Claude Code earlier from the app (Agent setup → Claude Code), remove that entry once the plugin is installed: click **Remove duplicate** in the same place, or run `claude mcp remove wirepane -s user`. Otherwise every Wirepane tool loads twice. It shows "Added by the Wirepane plugin" when only the plugin is left.
 
 Other ways to connect (a project `.mcp.json` for a team, direct HTTP, Claude Desktop's Chat tab, a development checkout) are in [skills/setup/references/connecting.md](skills/setup/references/connecting.md).
 
 ## Tips
 
 - Select layers on the canvas and say "make this denser": Claude reads your selection. Or press **Send to agent** (Ctrl+Enter) and say "work on what I sent".
-- For several agents on one design, turn on **multi-agent mode** in Wirepane's agent menu. Each agent then names itself and stays in its own area.
+- For several agents on one design, turn on **Work together** in Wirepane's agent menu. Each agent then names itself and stays in its own area. Under **Manage** you can reserve an artboard for one agent.
+- Ask for light and dark: Claude themes both, and you flip between them on the artboard.
 - Press **Shift+P** on a linked screen to click through a prototype.
 
 ## Troubleshooting
@@ -80,3 +81,4 @@ Run `/wirepane:setup`. It checks the app, the bridge and Claude's MCP servers, a
 - **No Wirepane tools.** Run `/mcp` in Claude Code. If `wirepane` failed, make sure the Wirepane app is installed and has been opened at least once, then reconnect it.
 - **"The Wirepane app isn't open."** Open Wirepane, or let the call open it for you, and try again.
 - **"hasn't connected you to the Wirepane canvas."** Click **Connect** on the request card in Wirepane.
+- **A tool named here is missing.** Your Wirepane app is older than the plugin. Update the app; until then Claude uses the tools it has.

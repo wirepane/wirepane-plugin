@@ -16,7 +16,9 @@ Claude ──stdio MCP──▶ wirepane mcp ──▶ bridge in the Wirepane ap
 
 - Every running session shows in Wirepane's agent menu (top-right) as available, named by app and project folder. It can't read or edit anything until the user clicks **Connect**.
 - A call from a session that isn't connected shows a request card with **Connect** and **Not now**. The call waits up to 90 s.
-- Connect is remembered per app and project folder in `~/.wirepane/connections.json` (`%USERPROFILE%\.wirepane\connections.json` on Windows). **Disconnect** forgets it and refuses that session's calls.
+- With **Remember for this project** ticked on the card (it is by default), Connect is remembered for that app and project folder in `~/.wirepane/connections.json` (`%USERPROFILE%\.wirepane\connections.json` on Windows). **Disconnect** forgets it and refuses that session's calls.
+- Direct HTTP connections (option 4) are approved per session and never remembered.
+- **Pause** in the agent menu holds a session without disconnecting it. **Manage** can reserve an artboard for one agent.
 - Several agents sharing one session (subagents) tell Wirepane apart by the `as` argument on every tool call.
 
 ## Ways to connect
@@ -30,18 +32,18 @@ claude plugin install wirepane@wirepane
 
 It adds the Wirepane MCP server, the `/wirepane:*` skills, the designer subagent and a setup check. The server runs the plugin's `scripts/wirepane-mcp` (`wirepane-mcp.cmd` on Windows), which starts the command the app wrote, so one plugin works on every platform. Its tools are named `mcp__plugin_wirepane_wirepane__*`.
 
-Don't also keep option 2. Claude Code only merges servers whose commands match exactly, and the plugin's doesn't match the app's entry, so with both every tool loads twice (`mcp__wirepane__*` and `mcp__plugin_wirepane_wirepane__*`) and the session shows up twice in Wirepane's agent menu. Remove the entry with `claude mcp remove wirepane -s user`, or **Remove** next to Claude Code in Wirepane's agent setup, which says when the plugin is installed.
+Don't also keep option 2. Claude Code only merges servers whose commands match exactly, and the plugin's doesn't match the app's entry, so with both every tool loads twice (`mcp__wirepane__*` and `mcp__plugin_wirepane_wirepane__*`) and the session shows up twice in Wirepane's agent menu. Remove the entry with `claude mcp remove wirepane -s user`, or in Wirepane with Agent setup → Claude Code → **Remove duplicate**. Agent setup also says when the plugin is installed.
 
-### 2. The app's "Add to Claude Code" button
+### 2. The canvas tools only, from the app
 
-In Wirepane: agent menu → **Add to Claude Code**. It runs:
+In Wirepane: Home → **Agent setup** → **Claude Code**, and add the tools. It runs:
 
 ```
 claude mcp add --scope user wirepane -- cmd /c %USERPROFILE%\.wirepane\bin\wirepane.cmd mcp   # Windows
 claude mcp add --scope user wirepane -- ~/.wirepane/bin/wirepane mcp                        # macOS / Linux (the app writes the full path)
 ```
 
-Tools only, for every project. No skills. Use it instead of the plugin, not next to it. If the menu says Claude Code "uses an older Wirepane setup", click **Update**.
+Tools only, for every project. No skills. Use it instead of the plugin, not next to it. If it says "Uses an older Wirepane setup", click **Update**.
 
 ### 3. Shared with a team, in one repository
 
@@ -61,11 +63,11 @@ Commit a project `.mcp.json`. Each teammate needs the app installed. This entry 
 claude mcp add --transport http --scope user wirepane http://127.0.0.1:39473/mcp
 ```
 
-For clients that can't spawn a command. It can't open the app on a call, and a client that holds no listening stream is dropped from the agent menu after 2 minutes without requests.
+For clients that can't spawn a command. The user approves it again for every session, since it isn't remembered, and a client that sends back neither the `Mcp-Session-Id` it was given nor an `X-Wirepane-Session` header needs approval for every call. It can't open the app on a call, and a client that holds no listening stream is dropped from the agent menu after 2 minutes without requests.
 
 ### 5. Claude Desktop (Chat tab) and other MCP apps
 
-The app's agent menu shows a JSON snippet with the full path. For Claude Desktop it goes in `claude_desktop_config.json` (Windows shown; on macOS the command is `/Users/<you>/.wirepane/bin/wirepane` with args `["mcp"]`):
+Agent setup → **Other apps** shows a JSON snippet with the full path. For Claude Desktop it goes in `claude_desktop_config.json` (Windows shown; on macOS the command is `/Users/<you>/.wirepane/bin/wirepane` with args `["mcp"]`):
 
 ```json
 {

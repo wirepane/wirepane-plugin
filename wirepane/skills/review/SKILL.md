@@ -12,8 +12,8 @@ Report first. Change the canvas only when the arguments include "fix" or the use
 ## 1. Find and read it
 
 1. `get_basic_info`. Target: the sent layers (`get_sent_selection`) if any, else the selection (`get_selection`), else the artboard the user named. Ask only when several match and nothing is selected.
-2. `get_tree` for structure and copy, `get_screenshot` for the look, `get_layout` (`textOnly: true`) for alignment and spacing numbers. Screenshot a dense area at `scale: 2` to judge small text.
-3. The artboard's theme from `get_basic_info` gives the exact colors for contrast checks.
+2. `get_tree` for structure and copy, `get_screenshot` for the look, `get_layout` (`textOnly: true`) for alignment and spacing numbers. Screenshot a dense area with `region` and `scale: 2` to judge small text.
+3. `get_theme` gives the exact colors for contrast checks: `resolved` is the mode on show, `theme.dark` the dark palette. If there is one, check both modes.
 
 ## 2. Check
 
@@ -28,7 +28,7 @@ Report first. Change the canvas only when the arguments include "fix" or the use
 | States | Empty, loading, error and success states where the screen needs them; disabled and destructive actions look the part |
 | Touch and size | On mobile artboards, tap targets at least 44 px and body text at least 14 px |
 | Mobile chrome | Every mobile artboard starts with a `<statusbar />` (missing or hand-built from text and icons is a must-fix); it stays readable on the header behind it (`ink="light"` on dark); bottom buttons and tab bars sit at the bottom, not mid-screen |
-| Consistency | Same theme across related artboards (compare themes in `get_basic_info`); the same element looks the same everywhere |
+| Consistency | Same theme across related artboards (`themeFrom` in `get_basic_info` marks a shared one); the same element looks the same everywhere; a fixed hex where a theme token belongs (`find_nodes` with `color`) |
 | Prototype | `flows` in `get_basic_info`: dead ends, unreachable screens, a `navigateNote` about deleted targets |
 | Images | Empty image slots still waiting for the user's pictures |
 
@@ -43,4 +43,4 @@ Keep it to the findings that matter, at most about ten. Say what works well in o
 
 ## 4. Fix (only when asked)
 
-Apply the fixes as targeted edits (`update_node`, or `replace_node` for a section with several changes), screenshot once to confirm, then `focus_view` and `finish_working`. Skip layers marked `data-locked`: the user locked them, and the lock doesn't stop tool calls. List the fixes you left for them to unlock and apply. If you didn't fix anything, still call `finish_working` so the canvas isn't left showing you as working.
+Apply the fixes as targeted edits (one `update_node` with `updates`, or `replace_node` for a section that needs restructuring), screenshot once to confirm, then `focus_view` and `finish_working`. Skip layers marked `data-locked`: the user locked them, and the lock doesn't stop tool calls. List the fixes you left for them to unlock and apply. If you didn't fix anything, still call `finish_working` so the canvas isn't left showing you as working.

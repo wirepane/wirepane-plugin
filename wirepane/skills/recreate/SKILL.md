@@ -42,7 +42,7 @@ Write down a section table: name, top y, height, background. It drives everythin
 - Fill each section frame with `write_markup` (`parentId` = that frame).
 - Flow layout inside a section; `x`/`y` where you have measured positions for art, overlapping elements or anything flow can't place exactly.
 - Copy: every text run, verbatim.
-- Images: a public image URL goes in `src`; otherwise an `<image>` slot with the same aspect, size and radius, labelled with what belongs there.
+- Images: a public image URL goes in `src`. Picture files the user has, or that are in the project: `upload_image` with their absolute paths and the slots' `nodeIds`. Otherwise an `<image>` slot with the same aspect, size and radius, labelled with what belongs there.
 - Logos: `search_icons` for every brand once; `logo:` / `brand:` names.
 - Decorative art (circles, blobs, color blocks, divider strokes, hand-drawn-style arrows): `<shape>` placed at the measured `x`/`y`, with `z="-1"` when it sits behind text. Tilted stickers, badges or cards: `rotate` with the reference's angle. Leave real illustrations as `<image>` slots. Check that `get_basic_info`'s `components` lists `shape` first.
 - Big variable-font headlines (above ~48 px) can come out wider than the reference because the font picks its display optical size. Set `opsz="14"` and adjust `tracking` until line breaks match.
@@ -51,7 +51,7 @@ Write down a section table: name, top y, height, background. It drives everythin
 
 1. `get_layout` with `textOnly: true` on the artboard. Compare each section's first text y with your table.
 2. Fix the **first** section that drifts (its padding, gap or a child's height), then measure again. Fixing a lower section first is wasted work.
-3. `get_screenshot` of the whole artboard for the overall look, then child sections at `scale: 2` for typography: weights, line breaks, letter spacing.
+3. `get_screenshot` of the whole artboard for the overall look, then child sections, or a `region` of the page, at `scale: 2` for typography: weights, line breaks, letter spacing.
 4. Stop when every section is within a few px, or after three fix rounds. Report what still differs.
 
 ## 5. Finish
